@@ -1,0 +1,660 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070910">
+<title>KYZEN PLAYER</title><style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --blue: #168cff;
+  --purple: #8055ff;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% -20%, #202d58, transparent 55%),
+    #070910;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+header {
+  min-height: 65px;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(10,12,22,.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.logo {
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  background: linear-gradient(110deg,#fff,#61aaff,#a78bfa);
+  -webkit-background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+}
+
+.tag {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  background: linear-gradient(110deg,#fff,#61aaff,#a78bfa);
+  -webkit-background-clip: text;
+  color: transparent;
+  text-align: right;
+}
+
+.container {
+  width: 100%;
+  max-width: 1000px;
+  margin: auto;
+  padding: 18px 14px 40px;
+}
+
+.player-heading {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.player-heading h3 {
+  font-size: 15px;
+}
+
+.live {
+  color: #4ade80;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #000;
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 15px 45px rgba(0,0,0,.5);
+}
+
+.player iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+.player:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  aspect-ratio: auto;
+  border: none;
+  border-radius: 0;
+}
+
+.player:fullscreen iframe {
+  width: 100%;
+  height: 100%;
+}
+
+.player-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,.08);
+  cursor: pointer;
+}
+
+.play-circle {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 23px;
+  background: rgba(255,255,255,.16);
+  border: 1px solid rgba(255,255,255,.4);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 25px rgba(22,140,255,.3);
+}
+
+.player:fullscreen .player-overlay {
+  display: none;
+}
+
+.search-box {
+  margin: 25px 0;
+}
+
+.search-box form {
+  display: flex;
+  gap: 9px;
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  height: 49px;
+  padding: 0 15px;
+  background: rgba(255,255,255,.055);
+  border: 1px solid rgba(255,255,255,.12);
+  outline: none;
+  border-radius: 12px;
+  color: white;
+  font-size: 14px;
+}
+
+.search-box input:focus {
+  border-color: rgba(22,140,255,.7);
+  box-shadow: 0 0 15px rgba(22,140,255,.15);
+}
+
+.search-box button {
+  padding: 0 17px;
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  background: linear-gradient(110deg,#147bff,#7950ed);
+  box-shadow: 0 4px 15px rgba(45,100,255,.2);
+  cursor: pointer;
+}
+
+.search-box button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0 17px;
+}
+
+.section-title h2 {
+  font-size: 19px;
+}
+
+.section-title span {
+  color: #888;
+  font-size: 11px;
+}
+
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 14px;
+}
+
+.movie-card {
+  min-width: 0;
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.09),
+    rgba(255,255,255,.025)
+  );
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: .3s ease;
+  box-shadow: 0 8px 25px rgba(0,0,0,.2);
+}
+
+.movie-card:active {
+  transform: scale(.96);
+}
+
+.poster {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #111522;
+}
+
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .4s ease;
+}
+
+.movie-card:hover .poster img {
+  transform: scale(1.06);
+}
+
+.quality {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  z-index: 1;
+  background: rgba(0,0,0,.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 5px;
+  padding: 5px 7px;
+  font-size: 9px;
+}
+
+.card-info {
+  padding: 12px;
+}
+
+.card-info h3 {
+  font-size: 13px;
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+
+.card-info p {
+  color: #85899c;
+  font-size: 10px;
+}
+
+.card-info .watch {
+  display: block;
+  margin-top: 11px;
+  text-align: center;
+  padding: 9px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: bold;
+  color: white;
+  background: linear-gradient(110deg,#147bff,#7950ed);
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(10px);
+}
+
+.modal.show {
+  display: flex;
+}
+
+.modal-content {
+  width: 100%;
+  max-width: 340px;
+  padding: 30px 22px;
+  text-align: center;
+  border-radius: 22px;
+  background:
+    linear-gradient(145deg,rgba(40,55,95,.95),rgba(12,15,30,.98));
+  border: 1px solid rgba(120,160,255,.25);
+  box-shadow:
+    0 20px 70px rgba(0,0,0,.6),
+    0 0 35px rgba(40,110,255,.12);
+  animation: popup .3s ease;
+}
+
+@keyframes popup {
+  from {
+    opacity: 0;
+    transform: scale(.85) translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-icon {
+  width: 65px;
+  height: 65px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  border-radius: 20px;
+  font-size: 28px;
+  background: linear-gradient(135deg,#168cff,#8055ff);
+  box-shadow: 0 0 30px rgba(22,140,255,.3);
+}
+
+.modal-content h2 {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.modal-content p {
+  color: #aeb9d0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.modal-content button {
+  width: 100%;
+  margin-top: 22px;
+  height: 43px;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-weight: bold;
+  background: linear-gradient(110deg,#147bff,#7950ed);
+  cursor: pointer;
+}
+
+footer {
+  text-align: center;
+  padding: 35px 10px;
+  color: #555b6b;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+@media(min-width:650px) {
+  .movie-grid {
+    grid-template-columns: repeat(4,1fr);
+  }
+}
+</style></head><body><header>
+  <div class="logo">KYZEN<span>.</span> PLAYER</div>
+  <div class="tag">© Copyright By MT3 Licence Yusuf Khan</div>
+</header><main class="container">  <div class="player-heading">
+    <h3 id="nowPlaying">Now Playing</h3>
+    <span class="live">● PLAYER READY</span>
+  </div>  <div class="player" id="player"><iframe
+  id="videoFrame"
+  src="https://hdplay4u.net/tt40855841"
+  allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+  allowfullscreen
+  referrerpolicy="origin-when-cross-origin">
+</iframe>
+
+<div
+  class="player-overlay"
+  id="playerOverlay"
+  onclick="openFullscreen()">
+  <div class="play-circle">▶</div>
+</div>
+
+  </div>  <div class="search-box">
+    <form id="searchForm">  <input
+    type="search"
+    id="search"
+    placeholder="⌕ Search or request a movie..."
+    maxlength="120"
+    required>
+
+  <button type="submit" id="submitBtn">
+    SUBMIT
+  </button>
+
+</form>
+
+  </div>  <div class="section-title">
+    <h2>Explore Movies</h2>
+    <span id="movieCount">04 MOVIES</span>
+  </div>  <div class="movie-grid" id="movieGrid"><div class="movie-card"
+     data-title="Nayyi Navelli"
+     onclick="selectMovie(0)">
+
+  <div class="poster">
+    <span class="quality">HD</span>
+    <img
+      src="https://images.herzindagi.info/her-zindagi-english/images/2026/10/01/template/image/mn-1790832772114.webp"
+      alt="Nayyi Navelli"
+      loading="lazy">
+  </div>
+
+  <div class="card-info">
+    <h3>Nayyi Navelli</h3>
+    <p>Hindi · Action</p>
+    <span class="watch">▶ WATCH NOW</span>
+  </div>
+</div>
+
+<div class="movie-card"
+     data-title="Ramayana: Rise of a Legend"
+     onclick="selectMovie(1)">
+
+  <div class="poster">
+    <span class="quality">HD</span>
+    <img
+      src="https://cf-img-a-in.tosshub.com/sites/visualstory/wp/2025/07/ramayanaITG-1751608352043.jpeg?size=%2A%3A900"
+      alt="Ramayana: Rise of a Legend"
+      loading="lazy">
+  </div>
+
+  <div class="card-info">
+    <h3>Ramayana: Rise of a Legend</h3>
+    <p>Hindi · Drama</p>
+    <span class="watch">▶ WATCH NOW</span>
+  </div>
+</div>
+
+<div class="movie-card"
+     data-title="The Amazing Spider-Man"
+     onclick="selectMovie(2)">
+
+  <div class="poster">
+    <span class="quality">HD</span>
+    <img
+      src="https://media.thepopverse.com/media/amspm-poster-4xomafigkzqfnlapny3dnxwblm.jpg"
+      alt="The Amazing Spider-Man"
+      loading="lazy">
+  </div>
+
+  <div class="card-info">
+    <h3>The Amazing Spider-Man</h3>
+    <p>2012 · English · Action</p>
+    <span class="watch">▶ WATCH NOW</span>
+  </div>
+</div>
+
+<div class="movie-card"
+     data-title="iSmart Shankar"
+     onclick="selectMovie(3)">
+
+  <div class="poster">
+    <span class="quality">HD</span>
+    <img
+      src="https://m.media-amazon.com/images/M/MV5BMzI0OWVlMzAtY2FhNy00Zjk5LWEwNGEtMjgwMmM2YjRkOGE0XkEyXkFqcGc%40._V1_.jpg"
+      alt="iSmart Shankar"
+      loading="lazy">
+  </div>
+
+  <div class="card-info">
+    <h3>iSmart Shankar</h3>
+    <p>2019 · Telugu · Action</p>
+    <span class="watch">▶ WATCH NOW</span>
+  </div>
+</div>
+
+  </div></main><footer>
+  KYZEN PLAYER · PREMIUM ENTERTAINMENT
+</footer><div class="modal" id="uploadModal">  <div class="modal-content"><div class="modal-icon">☁</div>
+
+<h2>We Are Uploading Soon.</h2>
+
+<p>
+  Your movie request has been received.
+  <br>
+  Wait few minutes.
+</p>
+
+<button onclick="closePopup()">OK</button>
+
+  </div></div><script>
+
+const movies = [
+  "https://hdplay4u.net/tt40855841",
+  "https://hdplay4u.net/tt27988879",
+  "https://hdplay4u.net/tt0948470",
+  "https://hdplay4u.net/tt9558468"
+];
+
+// SELECT MOVIE
+
+function selectMovie(index) {
+
+  const frame = document.getElementById("videoFrame");
+  const overlay = document.getElementById("playerOverlay");
+  const card = document.querySelectorAll(".movie-card")[index];
+
+  if (!card || !movies[index]) return;
+
+  frame.src = movies[index];
+
+  document.getElementById("nowPlaying").textContent =
+    "Now Playing: " + card.dataset.title;
+
+  overlay.style.display = "flex";
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+}
+
+// FULLSCREEN
+
+async function openFullscreen() {
+
+  const player = document.getElementById("player");
+
+  try {
+
+    await player.requestFullscreen();
+
+    if (screen.orientation &&
+        screen.orientation.lock) {
+
+      await screen.orientation.lock("landscape")
+        .catch(() => {});
+
+    }
+
+  } catch (error) {
+
+    console.log("Fullscreen error:", error);
+
+  }
+
+}
+
+// FULLSCREEN CHANGE
+
+document.addEventListener("fullscreenchange", () => {
+
+  const overlay = document.getElementById("playerOverlay");
+
+  overlay.style.display =
+    document.fullscreenElement ? "none" : "flex";
+
+  if (!document.fullscreenElement &&
+      screen.orientation?.unlock) {
+
+    screen.orientation.unlock();
+
+  }
+
+});
+
+// CLOUDFLARE TELEGRAM BACKEND
+
+const API_URL =
+  "https://nameless-wind-095c.technicalyusuf-pc.workers.dev/";
+
+const searchForm = document.getElementById("searchForm");
+
+searchForm.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  const input = document.getElementById("search");
+  const button = document.getElementById("submitBtn");
+
+  const movieName = input.value.trim();
+
+  if (!movieName) return;
+
+  button.disabled = true;
+  button.textContent = "SENDING...";
+
+  try {
+
+    const response = await fetch(API_URL, {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+        movie: movieName
+      })
+
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.message || "Request failed"
+      );
+    }
+
+    // Show popup only after successful delivery
+
+    document.getElementById("uploadModal")
+      .classList.add("show");
+
+    input.value = "";
+
+  } catch (error) {
+
+    console.error("Request error:", error);
+
+    alert(
+      "Movie request failed. Please try again."
+    );
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "SUBMIT";
+
+  }
+
+});
+
+// CLOSE POPUP
+
+function closePopup() {
+
+  document.getElementById("uploadModal")
+    .classList.remove("show");
+
+}
+
+</script></body>
+</html>
