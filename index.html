@@ -743,7 +743,7 @@ const MOVIES = [
   },
   {
      title: "Aakasamlo Oka Tara",
-     link: "https://hdplay4u.net/tt33044571"
+     link: "https://hdplay4u.net/tt33044571",
     poster: "https://m.media-amazon.com/images/M/MV5BMDQwZmFkZTYtMjg2Ni00MDMxLWE0ZDUtMmU4ZDYwY2YyZjhlXkEyXkFqcGc@._V1_.jpg"
   }
 ];
@@ -778,7 +778,7 @@ function renderMovies(list) {
     return;
   }
 
-  list.forEach((movie) => {
+  [...list].reverse().forEach((movie) => {
     const card = document.createElement("div");
     card.className = "movie-card" + (activeMovieLink === movie.link ? " active" : "");
 
